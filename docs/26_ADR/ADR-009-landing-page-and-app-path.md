@@ -41,3 +41,16 @@
 - README: dev адреси и описание на деплоя.
 - Бъдещ `app.` / `api.` поддомейн сетъп (ADR-008 „отворено") може да върне SPA-то на корена на `app.` — тогава ADR-009 се надгражда, не се заобикаля.
 - Preview конфигурацията `.claude/launch.json` (`areaflow-ui`) отваря `/` — т.е. landing-а; приложението е на `/app/`.
+
+## Addendum (2026-12-05) — `?signin=1` конвенция; ценова секция на landing page
+
+**Контекст.** PD-030 (grilling сесия, 2026-12-05) добавя реален Pro план и иска "login от landing page" — без да отваря отново статичната природа на страницата, решена тук. Нужно е как точно се постига усещането за "вход от началната страница" без JS на `/`.
+
+**Решение.** "Log in"/"Subscribe" бутоните на landing page остават обикновени `<a href>` линкове — само сочещи към нов target: `/app/?signin=1` (вместо голия `/app/`). SPA-то (вече имащ `AccountMenu`, `src/ui/components/AccountMenu.svelte`) чете този query param при mount и отваря панела автоматично — нулев нов auth код, нулево JS на самата `/`. Новата ценова секция на landing page (статичен HTML, месечен/годишен cadence, EUR/USD toggle) е чист markup; "Subscribe" линковете носят допълнителни query параметри (`?signin=1&plan=pro&interval=monthly`) — SPA-то, не landing page-ът, стартира Stripe Checkout след успешен login.
+
+**Последствия.**
+- SPA mount точката чете `URLSearchParams` за `signin`/`plan`/`interval` и управлява `AccountMenu`'s `open`/`mode` състояние съответно.
+- `docs/mockups/landing_page_dekar.html` и `src/ui/index.html` получават нов pricing блок — цените вече не са placeholder (PD-030 т.5).
+- Основното решение на този ADR (статична страница, без `<script>`) остава непроменено — това е само нова query-param конвенция на вече съществуващ `/app/` линк.
+
+**Статус:** Accepted, формализирано като addendum (не нов ADR — локална прецизация на съществуващия избор).

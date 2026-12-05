@@ -97,7 +97,8 @@ adding an API surface, or anything that shifts which module owns what.
   [26_ADR/ADR-*.md](26_ADR/) for the specific decision already made (persistence → ADR-004; sync
   conflicts → ADR-005; rendering → ADR-002; extension isolation → ADR-003; undo → ADR-001; UI
   framework → ADR-006; backend hosting/framework → ADR-007; frontend hosting → ADR-008;
-  public landing page at the root and the app under `/app/` → ADR-009).
+  public landing page at the root and the app under `/app/` → ADR-009; transactional email →
+  ADR-010).
 - **Supporting:** [14_DOMAIN_MODEL.md](14_DOMAIN_MODEL.md) §2 (aggregate boundaries, which drive
   persistence transaction boundaries).
 - **Consult if relevant:** [22_TDD.md](22_TDD.md) §2 (contract-test pattern — a fake and a real
