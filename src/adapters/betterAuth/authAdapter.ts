@@ -66,6 +66,10 @@ export class BetterAuthAdapter implements AuthAdapter {
     await client.requestPasswordReset({ email, redirectTo: window.location.origin });
   }
 
+  async resendVerificationEmail(email: string): Promise<void> {
+    await client.sendVerificationEmail({ email, callbackURL: window.location.origin });
+  }
+
   /** `signUp.email`/`signIn.email` return a bare `{ token, user }` — no `expiresAt` — so the
    * canonical `AuthSession` this port promises (which does carry one) always comes from a
    * follow-up `getSession()` read, the same call `onSessionChange` and a page-load `getSession()`

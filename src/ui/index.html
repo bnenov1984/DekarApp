@@ -155,14 +155,38 @@
   .plans thead .lab { display: block; margin-bottom: 6px; }
   .plans .price { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .plans .price small { font: 400 13px/1 var(--font-ui); color: var(--ink-2); margin-left: 6px; }
-  .plans td.k { color: var(--ink-2); width: 240px; }
+  .plans td.k { color: var(--ink-2); width: 220px; }
   .plans .yes::before { content: "•"; color: var(--accent); margin-right: 8px; }
   .plans .no { color: var(--ink-3); }
   .plans .no::before { content: "–"; margin-right: 8px; }
   .plans tfoot td { border-bottom: 0; padding-top: 20px; }
-  .plans th:nth-child(3), .plans td:nth-child(3) { background: linear-gradient(90deg, var(--tint-g2) 0%, transparent 100%); padding-left: 16px; }
-  .plans thead th:nth-child(3) { background: linear-gradient(180deg, var(--tint-g) 0%, var(--tint-g2) 100%); border-top: 2px solid var(--accent); }
-  .plans-scroll { overflow-x: auto; }
+  .plans th:nth-child(4), .plans td:nth-child(4) { background: linear-gradient(90deg, var(--tint-g2) 0%, transparent 100%); padding-left: 16px; }
+  .plans thead th:nth-child(4) { background: linear-gradient(180deg, var(--tint-g) 0%, var(--tint-g2) 100%); border-top: 2px solid var(--accent); }
+  .plans-scroll { overflow-x: auto; position: relative; }
+
+  /* Pro billing-interval / currency toggle — CSS-only (two independent radio groups combined via
+     chained :checked general-sibling selectors), per docs/26_ADR/ADR-009's addendum (2026-12-05):
+     the landing page stays script-free except one small inline script, further below, that only
+     pre-selects a currency radio from navigator.language — the toggle itself needs no script. */
+  .pt-radio { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+  .pt-seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--r); overflow: hidden; margin: 0 8px 14px 0; }
+  .pt-seg label { padding: 5px 12px; font-size: 13px; font-weight: 600; color: var(--ink-2); cursor: pointer; user-select: none; }
+  .pt-seg label:hover { color: var(--ink); }
+  #pt-monthly:checked ~ .pt-seg label[for="pt-monthly"],
+  #pt-annual:checked ~ .pt-seg label[for="pt-annual"],
+  #pt-eur:checked ~ .pt-seg label[for="pt-eur"],
+  #pt-usd:checked ~ .pt-seg label[for="pt-usd"] { background: var(--accent); color: var(--accent-ink); }
+
+  .pt-amount { display: none; }
+  .pt-save { display: inline-block; margin-left: 8px; font-size: 12px; font-weight: 600; color: var(--accent); vertical-align: middle; }
+  #pt-monthly:checked ~ #pt-eur:checked ~ table .pt-amount.pt-m.pt-e,
+  #pt-monthly:checked ~ #pt-usd:checked ~ table .pt-amount.pt-m.pt-u,
+  #pt-annual:checked  ~ #pt-eur:checked ~ table .pt-amount.pt-a.pt-e,
+  #pt-annual:checked  ~ #pt-usd:checked ~ table .pt-amount.pt-a.pt-u { display: inline-block; }
+
+  .pt-cta { display: none; }
+  #pt-monthly:checked ~ table .pt-cta.pt-m,
+  #pt-annual:checked ~ table .pt-cta.pt-a { display: inline-flex; }
 
   /* Final CTA */
   .cta-band { border-top: 1px solid var(--line-strong); background: linear-gradient(100deg, var(--tint-g) 0%, var(--paper-2) 55%, var(--tint-b) 100%); }
@@ -208,7 +232,7 @@
       <a href="#plans">Plans</a>
     </div>
     <div class="nav-cta">
-      <a class="btn" href="/app/">Sign in</a>
+      <a class="btn" href="/app/?signin=1">Sign in</a>
       <a class="btn primary" href="/app/">Open Dekar</a>
     </div>
   </div>
@@ -417,33 +441,73 @@
   <div class="wrap sec">
     <div class="sec-id">
       <span class="lab">Plans</span>
-      <h2>Measure as a guest. Keep it with an account.</h2>
-      <p>An account is not required to measure. It is where your work stops being tied to one browser on one machine.</p>
+      <h2>Measure as a guest. Go Pro to keep everything in one account.</h2>
+      <p>An account is not required to measure. Pro is where projects, plans and reports live in one place, on every computer.</p>
     </div>
     <div class="plans-scroll">
+      <!-- CSS-only billing toggle (PD-030 §5, ADR-009 addendum 2026-12-05) — see the .pt-* rules
+           above. Flat siblings of <table> on purpose: general-sibling selectors can't reach
+           across a wrapper into the table's own thead/tfoot, so these radios have to sit here,
+           not nested in a sub-container. -->
+      <input type="radio" name="pt-interval" id="pt-monthly" class="pt-radio" checked>
+      <input type="radio" name="pt-interval" id="pt-annual" class="pt-radio">
+      <input type="radio" name="pt-currency" id="pt-eur" class="pt-radio" checked>
+      <input type="radio" name="pt-currency" id="pt-usd" class="pt-radio">
+      <span class="pt-seg"><label for="pt-monthly">Monthly</label><label for="pt-annual">Annual</label></span>
+      <span class="pt-seg"><label for="pt-eur">EUR €</label><label for="pt-usd">USD $</label></span>
+
       <table class="plans">
         <thead>
           <tr>
             <th></th>
             <th><span class="lab">Guest</span><span class="price">Free</span></th>
-            <th><span class="lab">Account</span><span class="price">€ <span class="tag tbd">TBD</span><small>per month · P-02</small></span></th>
+            <th><span class="lab">Free account</span><span class="price">€0</span></th>
+            <th>
+              <span class="lab">Pro</span>
+              <span class="price pt-amount pt-m pt-e">€4.99<small>/month</small></span>
+              <span class="price pt-amount pt-a pt-e">€49.99<small>/year</small><span class="pt-save">Save 17%</span></span>
+              <span class="price pt-amount pt-m pt-u">$4.99<small>/month</small></span>
+              <span class="price pt-amount pt-a pt-u">$49.99<small>/year</small><span class="pt-save">Save 17%</span></span>
+            </th>
           </tr>
         </thead>
         <tbody>
-          <tr><td class="k">Import, calibrate, draw, split</td><td class="yes">Full product</td><td class="yes">Full product</td></tr>
-          <tr><td class="k">Projects</td><td class="yes">One, stored in this browser only</td><td class="yes">Limit per plan <span class="tag tbd">TBD</span></td></tr>
-          <tr><td class="k">Uploaded plans</td><td class="yes">Kept on this device</td><td class="yes">Stored in the account, EU-hosted</td></tr>
-          <tr><td class="k">Open on another computer</td><td class="no">Not available</td><td class="yes">Yes <span class="tag soon">soon</span></td></tr>
-          <tr><td class="k">Export</td><td class="yes">CSV</td><td class="yes">CSV; full archive incl. plans <span class="tag soon">soon</span></td></tr>
-          <tr><td class="k">Moving to an account</td><td class="yes">Guest project transfers on sign-up</td><td class="yes">Delete the account at any time</td></tr>
+          <tr><td class="k">Import, calibrate, draw, split</td><td class="yes">Full product</td><td class="yes">Full product</td><td class="yes">Full product</td></tr>
+          <tr><td class="k">Projects</td><td class="yes">One, stored in this browser only</td><td class="yes">Up to three</td><td class="yes">Unlimited</td></tr>
+          <tr><td class="k">Uploaded plans</td><td class="yes">Kept on this device</td><td class="yes">Stored in the account, EU-hosted</td><td class="yes">Stored in the account, EU-hosted</td></tr>
+          <tr><td class="k">Open on another computer</td><td class="no">Not available</td><td class="yes">Yes <span class="tag soon">soon</span></td><td class="yes">Yes <span class="tag soon">soon</span></td></tr>
+          <tr><td class="k">Export</td><td class="yes">CSV</td><td class="yes">CSV; full archive incl. plans <span class="tag soon">soon</span></td><td class="yes">CSV; full archive incl. plans <span class="tag soon">soon</span></td></tr>
+          <tr><td class="k">Report branding</td><td class="no">Not available</td><td class="no">Not available</td><td class="yes">Custom <span class="tag soon">soon</span></td></tr>
+          <tr><td class="k">Moving between plans</td><td class="yes">Guest project transfers on sign-up</td><td class="yes">Upgrade or cancel any time</td><td class="yes">Cancel any time — access continues until the paid period ends</td></tr>
         </tbody>
         <tfoot>
-          <tr><td></td><td><a class="btn" href="/app/">Open Dekar</a></td><td><a class="btn primary" href="/app/">Create an account</a></td></tr>
+          <tr>
+            <td></td>
+            <td><a class="btn" href="/app/">Try the app for free</a></td>
+            <td><a class="btn" href="/app/?signin=1">Create a free account</a></td>
+            <td>
+              <a class="btn primary pt-cta pt-m" href="/app/?signin=1&amp;plan=pro&amp;interval=monthly">Subscribe monthly</a>
+              <a class="btn primary pt-cta pt-a" href="/app/?signin=1&amp;plan=pro&amp;interval=annual">Subscribe annually</a>
+            </td>
+          </tr>
         </tfoot>
       </table>
     </div>
   </div>
 </section>
+
+<!-- ADR-009 addendum (2026-12-05) — the one script on this otherwise static page, scoped only to
+     pre-selecting a currency radio from the browser's locale; the manual toggle above still
+     overrides it at any time. Heuristic, not a full country→currency table: en-US is the clearest
+     single signal for USD, everything else defaults to the EUR radio already checked in markup. -->
+<script>
+  (function () {
+    if (/^en-US\b/i.test(navigator.language || '')) {
+      var usd = document.getElementById('pt-usd');
+      if (usd) usd.checked = true;
+    }
+  })();
+</script>
 
 <div class="cta-band">
   <div class="wrap">

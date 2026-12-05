@@ -13,6 +13,11 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "24"
+      # ADR-007 / PD-030 (2026-12-05, Phase 5) — the deployed areaflow-api origin. A VITE_ var is
+      # baked into the static build at buildCommand time (Vite convention), not read at runtime,
+      # so this must be set before the first production build that needs login/billing to work.
+      - key: VITE_AUTH_API_URL
+        sync: false
     headers:
       - path: /*
         name: X-Frame-Options

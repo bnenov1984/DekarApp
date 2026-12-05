@@ -45,6 +45,10 @@ export class InMemoryAuthAdapter implements AuthAdapter {
     // error for real failures; this one simply never fails).
   }
 
+  async resendVerificationEmail(_email: string): Promise<void> {
+    // No-op, same rationale as requestPasswordReset above.
+  }
+
   onSessionChange(callback: (session: AuthSession | null) => void): () => void {
     this.listeners.add(callback);
     return () => this.listeners.delete(callback);

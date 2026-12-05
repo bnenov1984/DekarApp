@@ -5,7 +5,7 @@
   // bar's Undo/Redo and collided with Export. PD-012's local-first promise holds: nobody has to
   // touch this to draw and split parcels.
   import { authSession, authError, authPending, signIn, signUp, signOut, dismissAuthError } from '../stores/authSession.js';
-  import { authAdapter } from '../stores/persistence.js';
+  import { authAdapter, billingAdapter } from '../stores/persistence.js';
   import {
     cloudProjects,
     cloudSyncError,
@@ -15,14 +15,57 @@
     openCloudProject,
     dismissCloudSyncError,
   } from '../stores/cloudProjectsSession.js';
+  import { pendingAccountMenuOpen, pendingCheckoutIntent, type CheckoutIntent } from '../stores/pendingCheckoutIntent.js';
   import Icon from './Icon.svelte';
 
-  let open = false;
-  let mode: 'signIn' | 'signUp' = 'signIn';
+  export let open = false;
+  export let mode: 'signIn' | 'signUp' = 'signIn';
   let email = '';
   let password = '';
   let name = '';
   let resetSent = false;
+
+  // ADR-009 addendum (2026-12-05) — the landing page's /app/?signin=1 convention opens this
+  // panel from outside; PD-030 §6's "checkout always requires an existing session first" is why
+  // a pending checkout intent waits here for authSession, rather than the landing page attempting
+  // Stripe Checkout itself.
+  $: if ($pendingAccountMenuOpen) {
+    open = true;
+    pendingAccountMenuOpen.set(false);
+  }
+
+  let checkoutPending = false;
+  let checkoutError: string | null = null;
+  let verificationResent = false;
+  let attemptedCheckoutForUserId: string | null = null;
+
+  $: if ($authSession && $pendingCheckoutIntent && attemptedCheckoutForUserId !== $authSession.user.id) {
+    attemptedCheckoutForUserId = $authSession.user.id;
+    void startPendingCheckout($pendingCheckoutIntent);
+  }
+
+  async function startPendingCheckout(intent: CheckoutIntent): Promise<void> {
+    checkoutPending = true;
+    checkoutError = null;
+    verificationResent = false;
+    const result = await billingAdapter.startCheckout(intent.interval);
+    checkoutPending = false;
+    if (!result.ok) {
+      checkoutError =
+        result.reason.reason === 'EMAIL_NOT_VERIFIED'
+          ? 'Verify your email first — check your inbox, then click Subscribe again.'
+          : result.reason.reason === 'ALREADY_PRO'
+            ? null // nothing to do — already Pro
+            : "Couldn't start checkout — check your connection and try again.";
+    }
+    pendingCheckoutIntent.set(null);
+  }
+
+  async function resendVerification(): Promise<void> {
+    if (!$authSession) return;
+    await authAdapter.resendVerificationEmail($authSession.user.email);
+    verificationResent = true;
+  }
 
   function toggle(): void {
     open = !open;
@@ -112,6 +155,19 @@
     <div class="panel" role="dialog" aria-label={$authSession ? 'Account' : 'Sign in'} data-testid="account-menu-panel">
       {#if $authSession}
         <p class="signed-in-as">Signed in as<br /><strong>{$authSession.user.email}</strong></p>
+
+        {#if checkoutPending}
+          <p class="hint">Starting checkout…</p>
+        {:else if checkoutError}
+          <p class="error" role="alert">
+            {checkoutError}
+            {#if checkoutError.startsWith('Verify your email')}
+              <button type="button" class="link" on:click={resendVerification} disabled={verificationResent}>
+                {verificationResent ? 'Sent ✓' : 'Resend email'}
+              </button>
+            {/if}
+          </p>
+        {/if}
 
         <button type="button" class="primary" on:click={handleSave} disabled={$cloudSyncPending} data-testid="save-to-account-button">
           {#if $cloudSyncPending}Working…{:else if saveConfirmed}Saved ✓{:else}Save this project to your account{/if}

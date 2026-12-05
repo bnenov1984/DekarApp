@@ -9,10 +9,12 @@
   import { appState } from './stores/appState.js';
   import { initUnitPreference } from './stores/unitPreferenceSession.js';
   import { initAuthSession } from './stores/authSession.js';
+  import { consumeSigninQueryParams } from './stores/pendingCheckoutIntent.js';
 
   onMount(() => {
     void initUnitPreference();
     void initAuthSession();
+    consumeSigninQueryParams(window.location.search);
   });
 </script>
 

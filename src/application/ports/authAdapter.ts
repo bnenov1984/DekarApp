@@ -30,6 +30,9 @@ export interface AuthAdapter {
   signUpWithPassword(email: string, password: string, name?: string): Promise<Result<AuthSession, AuthError>>;
   signOut(): Promise<void>;
   requestPasswordReset(email: string): Promise<void>;
+  /** PD-030 §6 / ADR-010 — re-sends the sign-up verification email; surfaced in AccountMenu when
+   * a Pro checkout attempt comes back EMAIL_NOT_VERIFIED (billingAdapter.ts). */
+  resendVerificationEmail(email: string): Promise<void>;
   /** fires whenever the session is established, refreshed, or cleared — UI subscribes to drive
    * logged-in/out chrome without polling `getSession()`. Returns an unsubscribe function, same
    * convention as every other event-subscription callback in this codebase. */

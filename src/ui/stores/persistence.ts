@@ -5,6 +5,7 @@ import { IndexedDbStorageAdapter } from '../../adapters/indexeddb/storageAdapter
 import { IndexedDbSettingsRepository } from '../../adapters/indexeddb/settingsRepository.js';
 import { BetterAuthAdapter } from '../../adapters/betterAuth/authAdapter.js';
 import { HttpCloudAdapter } from '../../adapters/http/cloudAdapter.js';
+import { HttpBillingAdapter } from '../../adapters/http/billingAdapter.js';
 import { StorageQuotaExceededError } from '../../adapters/errors.js';
 
 // The composition root: the one place the UI layer picks a concrete Adapters-layer
@@ -29,6 +30,10 @@ export const authAdapter = new BetterAuthAdapter();
  * the source of truth for everything except the explicit "Save to account"/"Open cloud project"
  * actions (ui/stores/cloudProjectsSession.ts) that reach this adapter on purpose. */
 export const cloudAdapter = new HttpCloudAdapter();
+/** PD-030 / ADR-007 addendum (2026-12-05, Phase 5) — first Adapters-layer implementation of
+ * BillingAdapter (application/ports/billingAdapter.ts). Reached only from AccountMenu.svelte's
+ * "Subscribe" action and the post-sign-in checkout-intent reaction (pendingCheckoutIntent.ts). */
+export const billingAdapter = new HttpBillingAdapter();
 
 /** 15 §16 — non-blocking; autosave (PD-012 D6: no Save button) has no explicit action to retry
  * from, so a failure surfaces as a StatusBar banner (StatusBar.svelte), never a blocking dialog. */
